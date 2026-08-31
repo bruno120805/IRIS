@@ -205,6 +205,7 @@ func AutoDetectConfigChange(onReload func(cfg *Config)) {
 		return
 	}
 	themePath, _ := ThemePath()
+	omarchyPath := OmarchyPath()
 
 	go func() {
 		statMod := func(p string) time.Time {
@@ -215,6 +216,8 @@ func AutoDetectConfigChange(onReload func(cfg *Config)) {
 		}
 		cfgLast := statMod(cfgPath)
 		themeLast := statMod(themePath)
+		omarchyLast := statMod(omarchyPath)
+
 		ticker := time.NewTicker(1 * time.Second)
 		defer ticker.Stop()
 		for range ticker.C {
@@ -228,7 +231,14 @@ func AutoDetectConfigChange(onReload func(cfg *Config)) {
 			}
 			if themePath != "" {
 				themeMod := statMod(themePath)
-				if !themeLast.IsZero() && (themeMod.After(themeLast) || themeMod.IsZero()) {
+				if omarchyPath != "" {
+					omarchyMod := statMod(omarchyPath)
+					if !omarchyLast.IsZero() && !themeLast.IsZero() && (omarchyMod.After(omarchyLast) || omarchyMod.IsZero()) {
+						themeLast = themeMod
+						omarchyLast = omarchyMod
+						changed = true
+					}
+				} else if !themeLast.IsZero() && (themeMod.After(themeLast) || themeMod.IsZero()) {
 					themeLast = themeMod
 					changed = true
 				} else if themeLast.IsZero() {
@@ -305,12 +315,12 @@ func Save(cfg *Config) error {
 		return err
 	}
 
-	err = os.MkdirAll(filepath.Dir(path), 0755)
+	err = os.MkdirAll(filepath.Dir(path), 0o755)
 	if err != nil {
 		return err
 	}
 
-	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0644)
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, 0o644)
 	if err != nil {
 		return err
 	}

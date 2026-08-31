@@ -29,6 +29,16 @@ func ThemePath() (string, error) {
 	return filepath.Join(home, ".config", "iris", "theme.toml"), nil
 }
 
+func OmarchyPath() string {
+	// Omarchy current theme it's located in `~/.local/state/omarchy/current/theme`
+	stateHome := os.Getenv("XDG_STATE_HOME")
+	if stateHome == "" {
+		return ""
+	}
+	currTheme := filepath.Join(stateHome, "omarchy", "current", "theme", "colors.toml")
+	return currTheme
+}
+
 func StatePath() (string, error) {
 	dataHome := os.Getenv("XDG_DATA_HOME")
 	if dataHome == "" {
